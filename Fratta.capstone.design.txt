@@ -1,0 +1,96 @@
+Capstone Project: Blackjack - Design
+Anders Fratta
+
+1. Game flow requirements
+- eight standard 52 card decks are created, combined, and shuffled into a boot
+- the boot deals one card at a time from the top of the shuffled cards
+- the first card goes to the player face down, then one card goes to the dealer face down
+- the second card goes to the player face up, then one card goes to the dealer face up
+- the player's face down card is turned face up before the player decides to hit or stay
+- the player hits for one face up card at a time or stays at any time
+- a player total over 21 is a bust and the dealer wins the hand immediately
+- when the player stays or busts, the dealer's face down card is turned face up
+- the dealer hits while the dealer total is under 17 and stays at 17 or more
+- the higher total wins, equal totals are a push, and a dealer total over 21 is a player win
+- the result message and the running player wins, dealer wins, and pushes counts are shown
+- the table is cleared for the next hand and the next hand resumes from the boot
+- when only 104 cards remain in the boot, all eight decks are reshuffled and the hand continues
+
+2. Card
+- attributes: suit and rank, both String, both starting as null
+- a default constructor and a constructor that takes the suit and the rank
+- obtainOneCard sets the suit and the rank on a card and returns the card
+- getSuit and getRank return the value, or "suit not initialized" and "rank not initialized" when the card was never given that value
+- setSuit and setRank accept a value only when it is not null and not empty, and return true or false
+- ToString returns the rank, a space, and the suit; an uninitialized card reads "uninitialized uninitialized"
+
+3. Deck
+- the default deck is the four suits, Hearts, Diamonds, Clubs, Spades, and the thirteen ranks, Ace through King
+- setSuits and setRanks take an array of names and replace the default names when the array is not null and not empty
+- the no argument setSuits and setRanks are the console prompt versions kept from the earlier deck project
+- createDeckOfCards returns 52 Card objects, one for every suit and rank pair, suit by suit
+- getDeck returns the last deck that createDeckOfCards built
+
+4. Shuffle
+- the constructor takes any Card array and shuffles it right away
+- the shuffle copies the input into a temporary deck, picks a random card that has not been moved yet, puts it in the next slot of the shuffled deck, and blanks that slot in the temporary deck
+- no card is lost and no card is duplicated
+- a null or empty input produces an empty shuffled deck
+
+5. GenerateDeckToUse
+- GenerateDeckToUse(int numberOfDecks) composes a Deck and a Shuffle
+- create_the_deck asks the Deck for a standard deck of cards once to learn the size, then builds numberOfDecks decks worth of fresh Card objects
+- every deck is a new set of Card objects, so the eight decks share no cards
+- the shuffled array is exposed through get_the_shuffledDeck for the boot
+- a count below 1 produces an empty deck instead of an error
+
+6. Boot
+- the boot holds the shuffled Card array and an index of the next card to deal
+- dealOneCard deals from the top of the array and moves the index down one
+- getCardsRemaining reports how many cards are left, the index plus one
+- when 104 cards remain, the boot reshuffles the full deck and resets the index to Length - 1, then deals
+- the cards already in the hands stay in the hands; the hand continues with the reshuffled deck
+
+7. Hand
+- a hand is a fixed Card array of 52 slots and a count of the cards in the hand
+- addCard ignores a null card and a full hand, and otherwise puts the card in the next open slot
+- getCard returns the card at an index only when the index is inside the hand, and null otherwise
+- getNumCards returns the card count
+- getTotal adds the value of every card; getTotalFrom does the same starting at an index, which gives the dealer total of the face up cards
+- numbered cards count their face value, jack, queen, and king count 10, and an ace counts 11 until the total is over 21, then it counts 1
+- clear empties the hand; isBust reports whether the total is over 21
+
+8. BlackjackGame
+- the game composes a Boot and two Hand objects, one for the player and one for the dealer
+- the state is playerTurn, handOver, dealerHoleCardRevealed, the player wins, dealer wins, and pushes counts, and the message
+- startHand refuses to start while a hand is live, clears both hands, resets the state, and deals the four cards in the required order
+- hit refuses an out of turn call, deals one card to the player, and on a bust reveals the dealer hole card and gives the dealer the win
+- stay refuses an out of turn call, reveals the dealer hole card, and plays the dealer
+- dealerPlay hits while the dealer total is under 17, then resolves the hand
+- determineWinner gives the player the win on a dealer bust or a higher player total, gives the dealer the win on a higher dealer total, and counts a push on equal totals
+- the score counters only move when a hand is resolved, so they last until the application closes
+- the message is a complete sentence for the current state of the hand
+
+9. Form
+- the form displays both hands, both totals, the result message, and the score
+- the card labels are created on first use and reused, hidden and shown, so a hand of any length fits the six by four grid
+- the dealer's first card shows as a question mark until the hole card is revealed
+- the dealer total counts only the face up cards until the hole card is revealed
+- the hit and stay buttons are enabled only during the player's turn, and the new game button only between hands
+- the four buttons forward clicks to the game and then redisplay the table
+- the form holds no game rules; it reads the game state and displays it
+
+10. UI layout
+- the window is 924 by 620
+- the title label is across the top, the dealer group box is on the left and the player group box is on the right, both 400 by 300
+- the card labels are 52 by 54 with a 62 by 60 pitch, six cards per row and four rows inside a group box
+- the exit game, new game, hit, and stay buttons are 140 by 80 across the bottom
+- the message label is a 12 point bold line under the buttons and the score label is under that
+- before a hand the message reads "press new game to deal" and only new game and exit are enabled
+- during a hand the message reads "hit or stay" and the hit and stay buttons are enabled
+- after a hand the message names the result and only new game and exit are enabled
+
+11. Requirements traceability
+- FR-01 through FR-20 and NFR-01 through NFR-14 are implemented by the classes above
+- the requirements document, Fratta.CapstoneRequirements1.docx, is part of the final folder
+- deliverable 05 in the assignment description names a TwoPlayers folder that was never created, so the one player stage was copied to the Fratta.Capstone-Blackjack folder for the dealer stage
