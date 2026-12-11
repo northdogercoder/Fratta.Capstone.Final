@@ -73,7 +73,8 @@ Anders Fratta
 
 9. Form
 - the form displays both hands, both totals, the result message, and the score
-- the card labels are created on first use and reused, hidden and shown, so a hand of any length fits the six by four grid
+- the card labels are created on first use and reused, hidden and shown, so a hand of any length fits the group box
+- every card label sizes itself to its own rank and suit, so no card text is cut off at any display scaling
 - the dealer's first card shows as a question mark until the hole card is revealed
 - the dealer total counts only the face up cards until the hole card is revealed
 - the hit and stay buttons are enabled only during the player's turn, and the new game button only between hands
@@ -83,7 +84,7 @@ Anders Fratta
 10. UI layout
 - the window is 924 by 620
 - the title label is across the top, the dealer group box is on the left and the player group box is on the right, both 400 by 300
-- the card labels are 52 by 54 with a 62 by 60 pitch, six cards per row and four rows inside a group box
+- the cards sit in rows inside each group box, and their spacing and wrapping are taken from the display DPI, so the layout holds at 100 percent and at higher Windows scaling
 - the exit game, new game, hit, and stay buttons are 140 by 80 across the bottom
 - the message label is a 12 point bold line under the buttons and the score label is under that
 - before a hand the message reads "press new game to deal" and only new game and exit are enabled

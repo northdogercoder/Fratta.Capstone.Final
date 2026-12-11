@@ -69,15 +69,37 @@ namespace Capstone_BlackJack_2026
                     labels[i].Visible = false;
             }
 
+            //the form is scaled by the display DPI, so the card spacing is scaled the same way
+            float scale = group.DeviceDpi / 96f;
+            int startX = (int)(12 * scale);
+            int x = startX;
+            int y = (int)(52 * scale);
+            int gap = (int)(6 * scale);
+            int rowHeight = 0;
+
             for (int i = 0; i < hand.getNumCards(); i++)
             {
                 Label cardLabel = getCardLabel(labels, group, i);
-                cardLabel.Visible = true;
 
                 if (hideFirstCard && i == 0)
                     cardLabel.Text = "?";
                 else
                     cardLabel.Text = hand.getCard(i).getRank() + "\n" + hand.getCard(i).getSuit();
+
+                //start a new row when the next card would leave the group box
+                if (x + cardLabel.Width > group.ClientSize.Width - startX)
+                {
+                    x = startX;
+                    y = y + rowHeight + gap;
+                    rowHeight = 0;
+                }
+
+                cardLabel.Location = new Point(x, y);
+                cardLabel.Visible = true;
+
+                x = x + cardLabel.Width + gap;
+                if (cardLabel.Height > rowHeight)
+                    rowHeight = cardLabel.Height;
             }
         }
 
@@ -85,21 +107,16 @@ namespace Capstone_BlackJack_2026
         {
             if (labels[index] == null)
             {
+                //AutoSize lets the card grow with its own text, so nothing is cut off at any DPI
                 labels[index] = new Label();
-                labels[index].AutoSize = false;
-                labels[index].Size = new Size(56, 54);
+                labels[index].AutoSize = true;
                 labels[index].TextAlign = ContentAlignment.MiddleCenter;
                 labels[index].Font = new Font("Segoe UI", 8F, FontStyle.Bold);
                 labels[index].BorderStyle = BorderStyle.FixedSingle;
+                labels[index].Padding = new Padding(3, 2, 3, 2);
                 group.Controls.Add(labels[index]);
             }
 
-            //six cards per row and four rows fit in the group box
-            int cell = index;
-            if (cell > 23)
-                cell = 23;
-
-            labels[index].Location = new Point(12 + (cell % 6) * 62, 52 + (cell / 6) * 60);
             return labels[index];
         }
 
