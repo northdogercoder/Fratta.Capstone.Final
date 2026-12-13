@@ -9,8 +9,8 @@ namespace Capstone_BlackJack_2026
     {
         //attributes
         private BlackjackGame game = null;
-        private Label[] playerCardLabels = new Label[52];
-        private Label[] dealerCardLabels = new Label[52];
+        private Label[] playerCardLabels = null;
+        private Label[] dealerCardLabels = null;
 
         //constructor
         public frmBlackjackGame_2026()
@@ -20,6 +20,12 @@ namespace Capstone_BlackJack_2026
 
         private void frmBlackjackGame_2026_Load(object sender, EventArgs e)
         {
+            //the card labels are in the designer; keep them in arrays so one loop can fill them
+            playerCardLabels = new Label[] { lblPlayerCard1, lblPlayerCard2, lblPlayerCard3, lblPlayerCard4,
+                                             lblPlayerCard5, lblPlayerCard6, lblPlayerCard7, lblPlayerCard8 };
+            dealerCardLabels = new Label[] { lblDealerCard1, lblDealerCard2, lblDealerCard3, lblDealerCard4,
+                                             lblDealerCard5, lblDealerCard6, lblDealerCard7, lblDealerCard8 };
+
             //create eight decks, shuffle them, and put them in the boot
             game = new BlackjackGame();
             displayGame();
@@ -31,9 +37,8 @@ namespace Capstone_BlackJack_2026
             if (game == null)
                 return;
 
-            displayHand(game.getPlayerHand(), playerCardLabels, grpPlayer, false);
-            displayHand(game.getDealerHand(), dealerCardLabels, grpDealer,
-                        !game.isDealerHoleCardRevealed());
+            displayHand(game.getPlayerHand(), playerCardLabels, false);
+            displayHand(game.getDealerHand(), dealerCardLabels, !game.isDealerHoleCardRevealed());
 
             lblPlayerTotal.Text = "player total: " + game.getPlayerHand().getTotal();
 
@@ -60,64 +65,23 @@ namespace Capstone_BlackJack_2026
             btnNewGame.Enabled = game.isHandOver();
         }
 
-        private void displayHand(Hand hand, Label[] labels, GroupBox group, bool hideFirstCard)
+        private void displayHand(Hand hand, Label[] labels, bool hideFirstCard)
         {
-            //hide every label so only this hand's cards show
+            //each hand has eight card labels, so show a label for every card and hide the rest
             for (int i = 0; i < labels.Length; i++)
             {
-                if (labels[i] != null)
+                if (i < hand.getNumCards())
+                {
+                    labels[i].Visible = true;
+
+                    if (hideFirstCard && i == 0)
+                        labels[i].Text = "?";
+                    else
+                        labels[i].Text = hand.getCard(i).getRank() + "\n" + hand.getCard(i).getSuit();
+                }
+                else
                     labels[i].Visible = false;
             }
-
-            //the form is scaled by the display DPI, so the card spacing is scaled the same way
-            float scale = group.DeviceDpi / 96f;
-            int startX = (int)(12 * scale);
-            int x = startX;
-            int y = (int)(52 * scale);
-            int gap = (int)(6 * scale);
-            int rowHeight = 0;
-
-            for (int i = 0; i < hand.getNumCards(); i++)
-            {
-                Label cardLabel = getCardLabel(labels, group, i);
-
-                if (hideFirstCard && i == 0)
-                    cardLabel.Text = "?";
-                else
-                    cardLabel.Text = hand.getCard(i).getRank() + "\n" + hand.getCard(i).getSuit();
-
-                //start a new row when the next card would leave the group box
-                if (x + cardLabel.Width > group.ClientSize.Width - startX)
-                {
-                    x = startX;
-                    y = y + rowHeight + gap;
-                    rowHeight = 0;
-                }
-
-                cardLabel.Location = new Point(x, y);
-                cardLabel.Visible = true;
-
-                x = x + cardLabel.Width + gap;
-                if (cardLabel.Height > rowHeight)
-                    rowHeight = cardLabel.Height;
-            }
-        }
-
-        private Label getCardLabel(Label[] labels, GroupBox group, int index)
-        {
-            if (labels[index] == null)
-            {
-                //AutoSize lets the card grow with its own text, so nothing is cut off at any DPI
-                labels[index] = new Label();
-                labels[index].AutoSize = true;
-                labels[index].TextAlign = ContentAlignment.MiddleCenter;
-                labels[index].Font = new Font("Segoe UI", 8F, FontStyle.Bold);
-                labels[index].BorderStyle = BorderStyle.FixedSingle;
-                labels[index].Padding = new Padding(3, 2, 3, 2);
-                group.Controls.Add(labels[index]);
-            }
-
-            return labels[index];
         }
 
         private void btnHit_Click(object sender, EventArgs e)
